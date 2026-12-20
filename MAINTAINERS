@@ -323,6 +323,16 @@ F:	arch/arm/cpu/arm1136/mx*/
 F:	arch/arm/cpu/arm926ejs/mx*/
 F:	arch/arm/include/asm/arch-mx*/
 
+ARM GOKE GK6323V100C CM311-5
+M:	Gkxie <27680715+Gkxie@users.noreply.github.com>
+S:	Maintained
+F:	arch/arm/dts/gk6323v100c-cm311-5.dts
+F:	arch/arm/mach-histb/Kconfig
+F:	board/goke/cm311-5/
+F:	configs/gk6323v100c_cm311_5_defconfig
+F:	drivers/mmc/dw_mmc_histb.c
+F:	drivers/phy/phy-gk6323-usb2.c
+
 ARM HISILICON
 M:	Peter Griffin <peter.griffin@linaro.org>
 M:	Manivannan Sadhasivam <manivannan.sadhasivam@linaro.org>

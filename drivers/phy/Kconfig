@@ -18,6 +18,16 @@ config PHY
 	  compatible as possible with the equivalent framework found in the
 	  linux kernel.
 
+config PHY_GK6323_USB2
+	bool "Goke GK6323 USB2 PHY"
+	depends on PHY && ARCH_HISTB
+	default y if ARCH_GK6323V100C
+	help
+	  Enable the USB 2.0 PHY shared by the EHCI and OHCI host controllers
+	  on Goke GK6323V100C and compatible HiSTB boards. Both host controllers
+	  share the same clock, reset, and analog tuning sequence during bring-up
+	  and shutdown.
+
 config SPL_PHY
 	bool "PHY Core in SPL"
 	depends on DM && SPL

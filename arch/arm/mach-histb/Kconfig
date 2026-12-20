@@ -9,7 +9,37 @@ config ARCH_HI3798MV2X
 	help
 	  Support for Hi3798MV2XX series SoCs.
 
+config ARCH_GK6323V100C
+	bool "Goke GK6323V100C SoC"
+	select BOARD_LATE_INIT
+	select CPU_V7A
+	select LMB_LIMIT_DMA_BELOW_RAM_TOP if LMB
+	select SKIP_LOWLEVEL_INIT_ONLY
+	help
+	  Support Goke GK6323V100C series SoCs entered in secure AArch32
+	  after the BootROM has trained LPDDR4 or DDR3 memory and handed
+	  control to U-Boot.
+
 endchoice
+
+if ARCH_GK6323V100C
+
+choice
+	prompt "Select a GK6323V100C based board"
+	help
+	  Select the target board wired around the Goke GK6323V100C SoC
+	  so board-specific defaults and device tree selection match.
+
+config TARGET_CM311_5
+	bool "China Mobile CM311-5 ZG (MV033V02)"
+	help
+	  Support MV033V02 with 2 GiB LPDDR4, eMMC HS400 and USB2 host
+	  boot recovery on the Goke GK6323V100C SoC after the BootROM
+	  completes memory training.
+
+endchoice
+
+endif
 
 if ARCH_HI3798MV2X
 
@@ -31,6 +61,16 @@ config TARGET_HC2910_2AGHD05
 	  - 1x Fast Ethernet Controller, 1x GBe Ethernet Controller
 
 endchoice
+
+endif
+
+if TARGET_CM311_5
+
+config SYS_VENDOR
+	default "goke"
+
+config SYS_BOARD
+	default "cm311-5"
 
 endif
 

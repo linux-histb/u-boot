@@ -275,6 +275,16 @@ config MMC_DW_EXYNOS
 	  Synopsys DesignWare Memory Card Interface driver. Select this option
 	  for platforms based on Exynos4 and Exynos5 SoC's.
 
+config MMC_DW_HISTB
+	bool "Goke GK6323 eMMC support"
+	depends on MMC_DW && ARCH_HISTB
+	default y if ARCH_GK6323V100C
+	help
+	  Enable the DesignWare eMMC controller driver for Goke GK6323V100C
+	  and compatible HiSTB platforms. The driver runs in 50 MHz high-speed
+	  mode inside U-Boot and restores the inherited or board-configured
+	  HS400 sampling point when handing control to the operating system.
+
 config MMC_DW_K3
 	bool "K3 specific extensions for Synopsys DW Memory Card Interface"
 	depends on MMC_DW
