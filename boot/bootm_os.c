@@ -28,6 +28,9 @@ static int do_bootm_standalone(int flag, struct bootm_info *bmi)
 	struct bootm_headers *images = bmi->images;
 	int (*appl)(int, char *const[]);
 
+	if (flag != BOOTM_STATE_OS_GO)
+		return 0;
+
 	if (!env_get_autostart()) {
 		env_set_hex("filesize", images->os.image_len);
 		return 0;
