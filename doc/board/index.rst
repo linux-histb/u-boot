@@ -30,6 +30,7 @@ Board-specific doc
    emcraft/index
    emulation/index
    gateworks/index
+   goke/cm311-5
    google/index
    highbank/index
    hisilicon/index

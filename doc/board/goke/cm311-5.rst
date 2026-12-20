@@ -1,0 +1,76 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
+China Mobile CM311-5 ZG
+=======================
+
+This target is for MV033V02 with a GK6323V100C, 2 GiB of LPDDR4 and
+1.8 V eMMC. It runs in secure AArch32 after DDR training. The existing
+standalone gzip bundle performs the AArch64 reset into BL31.
+
+Build
+-----
+
+From the source root, with a GNU Arm cross compiler, dtc and
+Python 3 installed, run the following commands.
+
+.. code-block:: sh
+
+   export CROSS_COMPILE=arm-linux-gnueabihf-
+   export ARCH=arm
+   make O=out gk6323v100c_cm311_5_defconfig
+   make O=out -j8
+
+The linked address is 0x00c10000. The legacy image header is staged at
+0x01ffffc0. Both the decompression address and the entry are 0x12000000.
+Keep the upper bank outside the allocator. The 64 MiB decompression
+limit accommodates both existing bundles.
+
+BootROM handoff
+---------------
+
+On the single-rank MV033V02, the eMMC BootROM enters the payload at
+0x00c10000 and the UART BootROM enters at 0x01010000. Both use the
+same position-independent AArch32 image. The first ARM branch in the
+image header reaches the payload. The standard ARM reset vector
+branches to reset, then to the board's stackless cold entry.
+The initial stack grows down from 0x005fff70. The loader expects
+secure AArch32 and an identity mapping if the MMU is already on.
+
+Use 115200 8N1 and type ``stop`` during the countdown for a console.
+A single received byte does not interrupt boot. The default command
+tries CM311RSC.IMG on the first FAT partition, then the standalone
+Linux bundle on eMMC p4. A valid eMMC environment takes precedence.
+This target disables MMC media writes and environment saves.
+
+The wired board uses 1.8 V eMMC. U-Boot reads at 50 MHz and restores
+the calibrated timing for Linux, which checks HS400 tuning before use.
+The two-rank register table is provided for matching boards.
+
+BootROM image
+-------------
+
+The primary unsigned layout can be built locally with a complete p1
+backup. Never add the backup, the DDR training program or the generated
+image to source control. The builder will not overwrite an existing file.
+
+.. code-block:: sh
+
+   python3 tools/histb/mkhistb_boot.py --donor donor.img \
+       --payload out/u-boot-dtb.bin --output fastboot-open.img
+   HISTB_P1=donor.img HISTB_802=second.img HISTB_UBOOT=out/u-boot-dtb.bin \
+       python3 -m pytest tools/histb/test_uboot_bootrom.py
+
+Each 8 KiB v120 slot starts with ``v120``, a six-byte version, a
+little-endian header byte count, a timestamp and the padded register
+filename. After that header, each section has a big-endian 16-bit mask
+and byte length, padded to four bytes. Pages use a big-endian 32-bit
+base and an eight-bit body length. Each operation stores an offset with
+bit 0 marking a poll, then two bytes containing the low bit and width
+minus one. Their high three bits count the following value and delay
+bytes. Zero takes no bytes.
+
+MV033V02 boards strap hardware board ID 6 for the single-rank 2 GiB
+LPDDR4 profile while keeping the two-rank 2 GiB profile in slot 0 and
+the primary header. ``mkhistb_boot.py`` compiles both open-source
+profiles from text into their respective slots and injects only the
+verified 48 KiB DDR training Auxcode from the local donor backup.

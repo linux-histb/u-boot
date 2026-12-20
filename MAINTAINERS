@@ -330,8 +330,10 @@ F:	arch/arm/dts/gk6323v100c-cm311-5.dts
 F:	arch/arm/mach-histb/Kconfig
 F:	board/goke/cm311-5/
 F:	configs/gk6323v100c_cm311_5_defconfig
+F:	doc/board/goke/cm311-5.rst
 F:	drivers/mmc/dw_mmc_histb.c
 F:	drivers/phy/phy-gk6323-usb2.c
+F:	tools/histb/
 
 ARM HISILICON
 M:	Peter Griffin <peter.griffin@linaro.org>
