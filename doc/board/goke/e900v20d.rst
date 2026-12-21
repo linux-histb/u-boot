@@ -1,0 +1,48 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
+Skyworth E900V20D (MBG01)
+=========================
+
+This target supports the Skyworth 5800-2AMBG01 mainboard equipped with
+a Goke GK6323V100C SoC, 2 GiB of LPDDR4 and an 8 GiB 1.8 V eMMC. It
+executes in secure AArch32 after BootROM DDR training and hands off to
+the standalone gzip bundle at ``0x12000000``.
+
+Build
+-----
+
+.. code-block:: sh
+
+   export CROSS_COMPILE=arm-linux-gnueabihf-
+   export ARCH=arm
+   make O=out gk6323v100c_e900v20d_defconfig
+   make O=out -j8
+
+Boot flow and HS400 calibration
+-------------------------------
+
+Type ``stop`` on the 115200 8N1 console during the countdown to enter
+the U-Boot prompt. By default ``e900boot`` checks USB ports 0 and 1
+for a verified ``E900RSC.IMG`` standalone rescue bundle, then falls
+back to eMMC ``p15`` (LBA ``0x38000``, Android v1 16 KiB header around
+the standalone uImage).
+
+Before jumping into the eMMC ``p15`` bundle, ``dw_mmc_histb`` executes
+the two-stage GK6323V100C mix-mode HS200/HS400 hardware calibration
+(hardware phase edge detection via ``0xf9830118`` followed by fine
+``SAP_DLL CMD21`` sweep across ``0xf8a2239c``) and programs ``0xa0``
+pad drive strength so Linux switches directly to 100 MHz HS400.
+
+BootROM image
+-------------
+
+MBG01 boards populate the ``LPDDR4-2133_4GB_32bitx1_2layers`` register
+profile in the primary header as well as multi-register slots 0 and 7:
+
+.. code-block:: sh
+
+   python3 tools/histb/mkhistb_boot.py --donor donor.img \
+       --payload out/u-boot.bin --output fastboot-open.img \
+       --main-reg tools/histb/gk6323v100c-mbg01-lpddr4-2g.reg.txt \
+       --slot 0=tools/histb/gk6323v100c-mbg01-lpddr4-2g.reg.txt \
+       --slot 7=tools/histb/gk6323v100c-mbg01-lpddr4-2g.reg.txt

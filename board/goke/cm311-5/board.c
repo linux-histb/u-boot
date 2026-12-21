@@ -12,7 +12,6 @@
 #include <asm/system.h>
 #include <linux/sizes.h>
 #include <linux/string.h>
-#include "cm311.h"
 
 DECLARE_GLOBAL_DATA_PTR;
 

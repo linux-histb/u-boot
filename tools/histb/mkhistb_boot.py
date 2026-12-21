@@ -276,8 +276,15 @@ def main():
         if args.slot_index is None:
             text = decompile_reg(donor[PRIMARY_OFF:0x3000])
         else:
+            require(len(donor) >= 0x434, "truncated donor header")
+            magic, slot_len, slot_cnt = struct.unpack_from("<3I", donor, 0x428)
+            require(magic == MULTI_MAGIC and slot_len == SLOT_LEN,
+                    "missing multi-reg directory")
+            require(0 <= args.slot_index < min(slot_cnt, MULTI_SLOTS),
+                    "slot index out of range")
             w408 = struct.unpack_from("<I", donor, 0x408)[0]
             off = 0xf000 + w408 + args.slot_index * SLOT_LEN
+            require(off + SLOT_LEN <= len(donor), "slot exceeds donor")
             text = decompile_slot(donor[off:off + SLOT_LEN])
         result = text.encode("ascii")
     else:

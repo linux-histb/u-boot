@@ -37,6 +37,13 @@ config TARGET_CM311_5
 	  boot recovery on the Goke GK6323V100C SoC after the BootROM
 	  completes memory training.
 
+config TARGET_E900V20D
+	bool "Skyworth E900V20D (5800-2AMBG01)"
+	help
+	  Support MBG01 with 2 GiB LPDDR4, two-stage eMMC HS400 hardware
+	  calibration and USB2 host rescue on the Goke GK6323V100C SoC
+	  after the BootROM completes memory training.
+
 endchoice
 
 endif
@@ -71,6 +78,16 @@ config SYS_VENDOR
 
 config SYS_BOARD
 	default "cm311-5"
+
+endif
+
+if TARGET_E900V20D
+
+config SYS_VENDOR
+	default "skyworth"
+
+config SYS_BOARD
+	default "e900v20d"
 
 endif
 

@@ -206,3 +206,10 @@ def test_aux_sha256_override_and_bounds():
     with pytest.raises(ValueError, match="oversized"):
         build_image(big, bytes(donor), REG0, slots={0: REG0},
                     aux_sha256=digest)
+
+
+def test_mbg01_table_roundtrip():
+    mbg01 = Path(__file__).resolve().parent / "gk6323v100c-mbg01-lpddr4-2g.reg.txt"
+    compiled = compile_reg(mbg01)
+    assert len(compiled) == 0x3000 - PRIMARY_OFF
+    assert decompile_reg(compiled, "MBG01 LPDDR4 register profile") == mbg01.read_text(encoding="ascii")

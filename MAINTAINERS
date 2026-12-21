@@ -323,16 +323,19 @@ F:	arch/arm/cpu/arm1136/mx*/
 F:	arch/arm/cpu/arm926ejs/mx*/
 F:	arch/arm/include/asm/arch-mx*/
 
-ARM GOKE GK6323V100C CM311-5
+ARM GOKE GK6323V100C BOARDS
 M:	Gkxie <27680715+Gkxie@users.noreply.github.com>
 S:	Maintained
-F:	arch/arm/dts/gk6323v100c-cm311-5.dts
+F:	arch/arm/dts/gk6323v100c-*.dts
 F:	arch/arm/mach-histb/Kconfig
+F:	arch/arm/mach-histb/gk6323*
 F:	board/goke/cm311-5/
-F:	configs/gk6323v100c_cm311_5_defconfig
-F:	doc/board/goke/cm311-5.rst
+F:	board/skyworth/e900v20d/
+F:	configs/gk6323v100c_*_defconfig
+F:	doc/board/goke/
 F:	drivers/mmc/dw_mmc_histb.c
 F:	drivers/phy/phy-gk6323-usb2.c
+F:	include/histb_mmc.h
 F:	tools/histb/
 
 ARM HISILICON

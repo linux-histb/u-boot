@@ -31,6 +31,7 @@ Board-specific doc
    emulation/index
    gateworks/index
    goke/cm311-5
+   goke/e900v20d
    google/index
    highbank/index
    hisilicon/index

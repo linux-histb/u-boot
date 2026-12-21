@@ -5,11 +5,11 @@
 #include <asm/global_data.h>
 #include <asm/io.h>
 #include <div64.h>
-#include "cm311.h"
+#include "gk6323.h"
 
 DECLARE_GLOBAL_DATA_PTR;
 
-u64 cm311_counter(void)
+u64 gk6323_counter(void)
 {
 	u32 lo, hi;
 
@@ -35,9 +35,9 @@ int timer_init(void)
 
 	/* CNTFRQ describes the clock but does not start the counter. */
 	down = readl(TIMER_VALUE);
-	start = cm311_counter();
+	start = gk6323_counter();
 	for (i = 0; i < 1024; i++) {
-		if (cm311_counter() != start)
+		if (gk6323_counter() != start)
 			return 0;
 	}
 
@@ -53,7 +53,7 @@ u64 get_ticks(void)
 	u32 count;
 
 	if (!gd->arch.lastinc)
-		return cm311_counter();
+		return gk6323_counter();
 	count = ~readl(TIMER_VALUE);
 	if (count < gd->arch.tbl)
 		gd->arch.tbu++;

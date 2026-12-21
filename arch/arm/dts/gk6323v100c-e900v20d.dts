@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: GPL-2.0+ OR MIT
+/dts-v1/;
+
+/ {
+	model = "Skyworth E900V20D (MBG01)";
+	compatible = "skyworth,e900v20d", "goke,gk6323v100c";
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	aliases {
+		serial0 = &uart0;
+		mmc0 = &emmc;
+		usb0 = &ehci;
+		usb1 = &ohci;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0 0x80000000>;
+	};
+
+	uart_clk: clock-75000000 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <75000000>;
+		bootph-all;
+	};
+
+	uart0: serial@f8b00000 {
+		compatible = "arm,pl011", "arm,primecell";
+		reg = <0xf8b00000 0x1000>;
+		clocks = <&uart_clk>, <&uart_clk>;
+		clock-names = "uartclk", "apb_pclk";
+		bootph-all;
+	};
+
+	emmc: mmc@f9830000 {
+		compatible = "goke,gk6323v100c-dw-mshc";
+		reg = <0xf9830000 0x1000>, <0xf8a21000 0x40>,
+		      <0xf8a22000 0x1000>, <0xf80000f4 4>;
+		bus-width = <8>;
+		max-frequency = <25000000>;
+		non-removable;
+	};
+
+	usb_phy: phy@f9865000 {
+		compatible = "goke,gk6323v100c-usb2-phy";
+		reg = <0xf9865000 0x1000>, <0xf9866000 0x1000>,
+		      <0xf9960000 0x1000>, <0xf8a220b8 8>, <0xf8a2012c 4>;
+		#phy-cells = <0>;
+	};
+
+	ehci: usb@f9890000 {
+		compatible = "generic-ehci";
+		reg = <0xf9890000 0x10000>;
+		phys = <&usb_phy>;
+	};
+
+	ohci: usb@f9880000 {
+		compatible = "generic-ohci";
+		reg = <0xf9880000 0x10000>;
+		phys = <&usb_phy>;
+	};
+
+	watchdog@f8a2c000 {
+		compatible = "goke,gk6323v100c-reset";
+		reg = <0xf8a2c000 0x1000>, <0xf8a22178 4>;
+	};
+};
